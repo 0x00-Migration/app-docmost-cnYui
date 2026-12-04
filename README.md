@@ -30,10 +30,10 @@ Bun 启动器从 `backend.files` 解包校验过的离线运行时，启动 Node
 
 ## 新功能与总管
 
-上游这一版提供历史预览。迁移增加了历史恢复按钮，通过当前可编辑文档的协作事务恢复正文，并同步恢复标题。点击后需确认。启动页向辅助技术报告状态，编辑器保留上游的交互和可访问性语义。未声明独立的总管 action。
+上游这一版提供历史预览。迁移增加了页面内的历史恢复按钮，通过当前可编辑文档的协作事务恢复正文，并同步恢复标题。点击后需确认。启动页向辅助技术报告状态，编辑器保留上游的交互和可访问性语义。未声明独立的总管 action。
 
 ## 已知范围与开发工具
 
 本版面向一台 Dopame OS 的多个窗口。第三方邮件服务、企业订阅功能和跨机器的公网部署不在项目卡的验收范围。开发工具使用 OpenAI Codex。
 
-构建需要 Linux x86-64、Git、Docker、Node.js 22.23.5、Bun 和 acdev 1.2.3。运行 `bun install --frozen-lockfile`、`bash scripts/package-runtime.sh`、`acdev check --platform linux` 和 `acdev build`。打包后可用 `bash scripts/test-package.sh` 启动临时数据库，以两个独立 Chromium 会话测试真实协作、图片、表格、历史和搜索。可通过 `CHROME_BIN` 指定本机的 Chrome 程序。
+构建需要 Linux x86-64、Git、Docker、Node.js 22.23.5、Bun 和 acdev 1.2.3。运行 `bun install --frozen-lockfile`、`bash scripts/package-runtime.sh`、`acdev check --platform linux` 和 `acdev build`。打包后可用 `bash scripts/test-package.sh` 启动临时数据库，以两个独立 Chromium 会话测试真实协作、图片、表格、历史和搜索。可通过 `CHROME_BIN` 指定本机的 Chrome 程序。另在 Dopame 原生桌面用 acdev 打开同一文档的两个窗口，验证了双向编辑，以及上传图片、插入表格后在另一窗口显示。

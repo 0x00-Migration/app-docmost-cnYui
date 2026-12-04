@@ -67,13 +67,13 @@ try {
   await editorAction(a, "insertTable", {rows:2, cols:2, withHeaderRow:true});
   await b.locator('.tiptap table').first().waitFor();
   const attachment = await first.request.post(origin + "/api/files/upload", {multipart: {
-    pageId: page.id, file:{ name:"pixel.png", mimeType:"image/png", buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aS6sAAAAASUVORK5CYII=", "base64") }
+    pageId: page.id, file:{ name:"pixel.png", mimeType:"image/png", buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAIAAADbtmxLAAAAT0lEQVR4nM3OQQEAIBCAMCSIcWxld/9XQJZga99DicRIjMRIjMRIjMRIjMRIjMRIjMRIjMRIjMRIjMRIjMRIjMRIjMRIjMRIjMRIjL8D0wNDZAEhwjKw/gAAAABJRU5ErkJggg==", "base64") }
   }});
   assert(attachment.ok(), "Image upload returned " + attachment.status());
   const document = await attachment.json();
   const file = document.data ?? document;
   await editorAction(a, "append", {type:"image", attrs:{src:"/files/"+file.id+"/"+file.fileName, attachmentId:file.id, title:file.fileName}});
-  await until(() => b.locator('.tiptap img').evaluateAll(images => images.some(img => img.complete && img.naturalWidth > 0)), "Uploaded image and table render in the second editor");
+  await until(() => b.locator('.tiptap img').evaluateAll(images => images.some(img => img.complete && img.naturalWidth === 48)), "Uploaded image and table render in the second editor");
   const tree = a.getByRole("tree");
   const agenda = tree.getByText("Agenda", {exact:true});
   const minutes = tree.getByText("Minutes", {exact:true});
