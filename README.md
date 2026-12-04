@@ -16,6 +16,8 @@ Bun 启动器从 `backend.files` 解包校验过的离线运行时，启动 Node
 
 源码补丁将 Redis 连接转到私有套接字，并让历史记录间隔读取 `PAGE_HISTORY_INTERVAL`。此包设置为 `1m`。历史快照由协作内容变更触发，页面建立满一分钟后继续编辑可看到历史条目。
 
+在采用 Nix 的 Dopame 桌面上，数据库和服务套接字保存在该应用独占的持久化目录中。首次启动时，随包的 [PatchELF 0.18.0](https://github.com/NixOS/patchelf/tree/0.18.0) 将私有运行时中的可执行文件适配到系统 glibc 加载器。其许可证随包提供，见 [PATCHELF-COPYING](third-party/PATCHELF-COPYING)。
+
 ## 服务
 
 随包提供 PostgreSQL 16、Redis 7.2.4 和 Node.js 22。PostgreSQL 使用 `.s.PGSQL.5432`，Redis 使用 `redis.sock`，Docmost HTTP、Socket.IO 和协作服务使用 `docmost.sock`。这些套接字位于 acdev 分配的私有目录中。现场无需安装数据库、缓存或 Node.js。此包面向 Linux x86-64。
