@@ -46,17 +46,17 @@ index 1069342..b4a6f78 100644
        </div>
      )
 diff --git a/apps/server/src/collaboration/collaboration.gateway.ts b/apps/server/src/collaboration/collaboration.gateway.ts
-index 71b7245..ea4ffc9 100644
+index 71b7245..f1df416 100644
 --- a/apps/server/src/collaboration/collaboration.gateway.ts
 +++ b/apps/server/src/collaboration/collaboration.gateway.ts
-@@ -35,6 +35,7 @@ export class CollaborationGateway {
-           ? []
-           : [
-               new Redis({
-+                path: process.env.APP_REDIS_SOCKET,
+@@ -38,6 +38,7 @@ export class CollaborationGateway {
                  host: this.redisConfig.host,
                  port: this.redisConfig.port,
                  options: {
++                  path: process.env.APP_REDIS_SOCKET,
+                   password: this.redisConfig.password,
+                   db: this.redisConfig.db,
+                   retryStrategy: createRetryStrategy(),
 diff --git a/apps/server/src/collaboration/listeners/history.listener.ts b/apps/server/src/collaboration/listeners/history.listener.ts
 index aae69ed..559ec49 100644
 --- a/apps/server/src/collaboration/listeners/history.listener.ts
