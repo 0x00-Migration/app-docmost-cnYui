@@ -1,3 +1,16 @@
+diff --git a/apps/client/src/features/auth/hooks/use-auth.ts b/apps/client/src/features/auth/hooks/use-auth.ts
+index 40b7d2a..153065e 100644
+--- a/apps/client/src/features/auth/hooks/use-auth.ts
++++ b/apps/client/src/features/auth/hooks/use-auth.ts
+@@ -101,7 +101,7 @@ export default function useAuth() {
+   const handleLogout = async () => {
+     setCurrentUser(RESET);
+     await logout();
+-    window.location.replace(APP_ROUTE.AUTH.LOGIN);
++    navigate(APP_ROUTE.AUTH.LOGIN, { replace: true });
+   };
+ 
+   const handleForgotPassword = async (data: IForgotPassword) => {
 diff --git a/apps/client/src/features/page-history/components/history-view.tsx b/apps/client/src/features/page-history/components/history-view.tsx
 index 1069342..a83946c 100644
 --- a/apps/client/src/features/page-history/components/history-view.tsx
@@ -51,6 +64,41 @@ index 1069342..a83946c 100644
          <HistoryEditor content={data.content} title={data.title} />
        </div>
      )
+diff --git a/apps/client/src/lib/api-client.ts b/apps/client/src/lib/api-client.ts
+index b0c555c..8fd28e1 100644
+--- a/apps/client/src/lib/api-client.ts
++++ b/apps/client/src/lib/api-client.ts
+@@ -42,7 +42,7 @@ api.interceptors.response.use(
+           ) {
+             console.log("workspace not found");
+             if (window.location.pathname != APP_ROUTE.AUTH.SETUP) {
+-              window.location.href = APP_ROUTE.AUTH.SETUP;
++              replaceRoute(APP_ROUTE.AUTH.SETUP);
+             }
+           }
+           break;
+@@ -57,6 +57,12 @@ api.interceptors.response.use(
+   },
+ );
+ 
++// Route the existing app window instead of tearing down its local server.
++function replaceRoute(path: string) {
++  window.history.replaceState(window.history.state, "", path);
++  window.dispatchEvent(new Event("popstate"));
++}
++
+ function redirectToLogin() {
+   const exemptPaths = [
+     APP_ROUTE.AUTH.LOGIN,
+@@ -66,7 +72,7 @@ function redirectToLogin() {
+     "/invites",
+   ];
+   if (!exemptPaths.some((path) => window.location.pathname.startsWith(path))) {
+-    window.location.href = APP_ROUTE.AUTH.LOGIN;
++    replaceRoute(APP_ROUTE.AUTH.LOGIN);
+   }
+ }
+ 
 diff --git a/apps/server/src/collaboration/collaboration.gateway.ts b/apps/server/src/collaboration/collaboration.gateway.ts
 index 71b7245..f1df416 100644
 --- a/apps/server/src/collaboration/collaboration.gateway.ts
