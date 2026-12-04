@@ -20,7 +20,7 @@ git -C "$stage/source" fetch -q --depth 1 https://github.com/docmost/docmost.git
 git -C "$stage/source" checkout -q --detach FETCH_HEAD
 test "$(git -C "$stage/source" rev-parse HEAD)" = "$revision"
 git -C "$stage/source" apply "$project/patches/dopame.patch"
-npm install --silent --prefix "$stage/tools" pnpm@9.15.9 bcryptjs@3.0.3
+npm install --silent --prefix "$stage/tools" pnpm@10.6.5 bcryptjs@3.0.3
 export PATH="$stage/tools/node_modules/.bin:$PATH" NX_DAEMON=false
 cd "$stage/source"
 pnpm install --frozen-lockfile
