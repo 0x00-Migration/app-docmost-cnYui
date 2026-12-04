@@ -18,6 +18,9 @@ Bun 启动器从 `backend.files` 解包校验过的离线运行时，启动 Node
 
 在采用 Nix 的 Dopame 桌面上，数据库和服务套接字保存在该应用独占的持久化目录中。首次启动时，随包的 [PatchELF 0.18.0](https://github.com/NixOS/patchelf/tree/0.18.0) 将私有运行时中的可执行文件适配到系统 glibc 加载器。其许可证随包提供，见 [PATCHELF-COPYING](third-party/PATCHELF-COPYING)。
 
+在 12 月 4 日的 x86-64 镜像上，用两个原生窗口验证了双向编辑、图片和表格同步、正文搜索及历史恢复。退出桌面再登录后，原有工作区、文档正文和表格仍然可用。
+
+
 ## 服务
 
 随包提供 PostgreSQL 16、Redis 7.2.4 和 Node.js 22。PostgreSQL 使用 `.s.PGSQL.5432`，Redis 使用 `redis.sock`，Docmost HTTP、Socket.IO 和协作服务使用 `docmost.sock`。这些套接字位于 acdev 分配的私有目录中。现场无需安装数据库、缓存或 Node.js。此包面向 Linux x86-64。
