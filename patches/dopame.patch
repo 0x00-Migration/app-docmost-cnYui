@@ -1,0 +1,136 @@
+diff --git a/apps/client/src/features/page-history/components/history-view.tsx b/apps/client/src/features/page-history/components/history-view.tsx
+index 1069342..b4a6f78 100644
+--- a/apps/client/src/features/page-history/components/history-view.tsx
++++ b/apps/client/src/features/page-history/components/history-view.tsx
+@@ -2,6 +2,11 @@ import { usePageHistoryQuery } from "@/features/page-history/queries/page-histor
+ import { HistoryEditor } from "@/features/page-history/components/history-editor";
+ import { useTranslation } from "react-i18next";
+ 
++import { Button } from "@mantine/core";
++import { useAtomValue, useSetAtom } from "jotai";
++import { pageEditorAtom, titleEditorAtom } from "@/features/editor/atoms/editor-atoms";
++import { historyAtoms } from "@/features/page-history/atoms/history-atoms";
++
+ interface HistoryProps {
+   historyId: string;
+ }
+@@ -10,6 +15,10 @@ function HistoryView({ historyId }: HistoryProps) {
+   const { t } = useTranslation();
+   const { data, isLoading, isError } = usePageHistoryQuery(historyId);
+ 
++  const editor = useAtomValue(pageEditorAtom);
++  const title = useAtomValue(titleEditorAtom);
++  const setOpen = useSetAtom(historyAtoms);
++
+   if (isLoading) {
+     return <></>;
+   }
+@@ -21,6 +30,19 @@ function HistoryView({ historyId }: HistoryProps) {
+   return (
+     data && (
+       <div>
++        {editor?.isEditable && data.content && (
++          <Button onClick={() => {
++            if (!window.confirm(t("Restore this version?"))) return;
++            editor.commands.setContent(data.content, true);
++            if (title?.isEditable) {
++              title.commands.setContent({ type: "doc", content: [{
++                type: "heading", attrs: { level: 1 },
++                content: data.title ? [{ type: "text", text: data.title }] : [],
++              }] }, true);
++            }
++            setOpen(false);
++          }}>{t("Restore this version")}</Button>
++        )}
+         <HistoryEditor content={data.content} title={data.title} />
+       </div>
+     )
+diff --git a/apps/server/src/collaboration/collaboration.gateway.ts b/apps/server/src/collaboration/collaboration.gateway.ts
+index 71b7245..ea4ffc9 100644
+--- a/apps/server/src/collaboration/collaboration.gateway.ts
++++ b/apps/server/src/collaboration/collaboration.gateway.ts
+@@ -35,6 +35,7 @@ export class CollaborationGateway {
+           ? []
+           : [
+               new Redis({
++                path: process.env.APP_REDIS_SOCKET,
+                 host: this.redisConfig.host,
+                 port: this.redisConfig.port,
+                 options: {
+diff --git a/apps/server/src/collaboration/listeners/history.listener.ts b/apps/server/src/collaboration/listeners/history.listener.ts
+index aae69ed..559ec49 100644
+--- a/apps/server/src/collaboration/listeners/history.listener.ts
++++ b/apps/server/src/collaboration/listeners/history.listener.ts
+@@ -20,9 +20,10 @@ export class HistoryListener {
+ 
+     const pageCreationTime = new Date(page.createdAt).getTime();
+     const currentTime = Date.now();
+-    const TEN_MINUTES = 10 * 60 * 1000;
++    const minutes = /^(\d+)m$/.exec(process.env.PAGE_HISTORY_INTERVAL || '10m');
++    const intervalMs = Math.max(1, Number(minutes?.[1] || 10)) * 60_000;
+ 
+-    if (currentTime - pageCreationTime < TEN_MINUTES) {
++    if (currentTime - pageCreationTime < intervalMs) {
+       return;
+     }
+ 
+@@ -31,7 +32,7 @@ export class HistoryListener {
+     if (
+       !lastHistory ||
+       (!isDeepStrictEqual(lastHistory.content, page.content) &&
+-        currentTime - new Date(lastHistory.createdAt).getTime() >= TEN_MINUTES)
++        currentTime - new Date(lastHistory.createdAt).getTime() >= intervalMs)
+     ) {
+       try {
+         await this.pageHistoryRepo.saveHistory(page);
+diff --git a/apps/server/src/common/helpers/constants.ts b/apps/server/src/common/helpers/constants.ts
+index 6f4b30b..d3e30ed 100644
+--- a/apps/server/src/common/helpers/constants.ts
++++ b/apps/server/src/common/helpers/constants.ts
+@@ -3,7 +3,7 @@ import * as path from 'path';
+ export const APP_DATA_PATH = 'data';
+ const LOCAL_STORAGE_DIR = `${APP_DATA_PATH}/storage`;
+ 
+-export const LOCAL_STORAGE_PATH = path.resolve(
++export const LOCAL_STORAGE_PATH = process.env.APP_STORAGE_PATH || path.resolve(
+   process.cwd(),
+   '..',
+   '..',
+diff --git a/apps/server/src/integrations/health/redis.health.ts b/apps/server/src/integrations/health/redis.health.ts
+index 96ed53b..ad084a7 100644
+--- a/apps/server/src/integrations/health/redis.health.ts
++++ b/apps/server/src/integrations/health/redis.health.ts
+@@ -20,6 +20,7 @@ export class RedisHealthIndicator {
+ 
+     try {
+       const redis = new Redis(this.environmentService.getRedisUrl(), {
++        path: process.env.APP_REDIS_SOCKET,
+         maxRetriesPerRequest: 15,
+       });
+ 
+diff --git a/apps/server/src/integrations/queue/queue.module.ts b/apps/server/src/integrations/queue/queue.module.ts
+index 0e8834a..0c3275c 100644
+--- a/apps/server/src/integrations/queue/queue.module.ts
++++ b/apps/server/src/integrations/queue/queue.module.ts
+@@ -13,7 +13,8 @@ import { BacklinksProcessor } from "./processors/backlinks.processor";
+         const redisConfig = parseRedisUrl(environmentService.getRedisUrl());
+         return {
+           connection: {
+-            host: redisConfig.host,
++            path: process.env.APP_REDIS_SOCKET,
++                host: redisConfig.host,
+             port: redisConfig.port,
+             password: redisConfig.password,
+             db: redisConfig.db,
+diff --git a/apps/server/src/ws/adapter/ws-redis.adapter.ts b/apps/server/src/ws/adapter/ws-redis.adapter.ts
+index df1e4a7..49e5c32 100644
+--- a/apps/server/src/ws/adapter/ws-redis.adapter.ts
++++ b/apps/server/src/ws/adapter/ws-redis.adapter.ts
+@@ -9,6 +9,7 @@ export class WsRedisIoAdapter extends IoAdapter {
+ 
+   async connectToRedis(): Promise<void> {
+     const options: RedisOptions = {
++      path: process.env.APP_REDIS_SOCKET,
+       retryStrategy: createRetryStrategy(),
+     };
+ 
