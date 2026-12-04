@@ -12,7 +12,7 @@
 
 ## 改了什么
 
-Bun 启动器从 `backend.files` 解包校验过的离线运行时，启动 Node 服务，代理 HTTP 和 WebSocket。编译后的浏览器模块和字体还会进入包内的 web 目录，供 Dopame 的模块加载器直接读取。所有窗口共享一套数据库、实时编辑服务器和缓存。密码哈希和校验使用同接口的 bcryptjs 3.0.3。附件写入 `ACDE_APP_DATA/storage`，应用密钥在本机随机生成。
+Bun 启动器从 `backend.files` 解包校验过的离线运行时，启动 Node 服务，代理 HTTP 和 WebSocket。编译后的浏览器模块和字体还会进入包内的 web 目录，供 Dopame 的模块加载器直接读取。所有窗口共享一套数据库、实时编辑服务器和缓存。编辑器从本机协作服务读取 Yjs 文档；这样两个 Dopame 窗口同时打开页面时，无需竞争同一个浏览器 IndexedDB 对象存储。文档变更通常在 0.5 秒后写入 PostgreSQL，连续编辑最多等待 2 秒。密码哈希和校验使用同接口的 bcryptjs 3.0.3。附件写入 `ACDE_APP_DATA/storage`，应用密钥在本机随机生成。
 
 源码补丁将 Redis 连接转到私有套接字，并让历史记录间隔读取 `PAGE_HISTORY_INTERVAL`。此包设置为 `1m`。历史快照由协作内容变更触发，页面建立满一分钟后继续编辑可看到历史条目。
 

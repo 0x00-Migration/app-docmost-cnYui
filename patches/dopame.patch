@@ -11,6 +11,68 @@ index 40b7d2a..153065e 100644
    };
  
    const handleForgotPassword = async (data: IForgotPassword) => {
+diff --git a/apps/client/src/features/editor/page-editor.tsx b/apps/client/src/features/editor/page-editor.tsx
+index 75a14eb..3b8fb68 100644
+--- a/apps/client/src/features/editor/page-editor.tsx
++++ b/apps/client/src/features/editor/page-editor.tsx
+@@ -6,7 +6,6 @@ import React, {
+   useRef,
+   useState,
+ } from "react";
+-import { IndexeddbPersistence } from "y-indexeddb";
+ import * as Y from "yjs";
+ import { HocuspocusProvider, WebSocketStatus } from "@hocuspocus/provider";
+ import { EditorContent, EditorProvider, useEditor } from "@tiptap/react";
+@@ -60,7 +59,6 @@ export default function PageEditor({
+   const [, setActiveCommentId] = useAtom(activeCommentIdAtom);
+   const [showCommentPopup, setShowCommentPopup] = useAtom(showCommentPopupAtom);
+   const ydoc = useMemo(() => new Y.Doc(), [pageId]);
+-  const [isLocalSynced, setLocalSynced] = useState(false);
+   const [isRemoteSynced, setRemoteSynced] = useState(false);
+   const [yjsConnectionStatus, setYjsConnectionStatus] = useAtom(
+     yjsConnectionStatusAtom,
+@@ -69,16 +67,6 @@ export default function PageEditor({
+   const documentName = `page.${pageId}`;
+   const { data } = useCollabToken();
+ 
+-  const localProvider = useMemo(() => {
+-    const provider = new IndexeddbPersistence(documentName, ydoc);
+-
+-    provider.on("synced", () => {
+-      setLocalSynced(true);
+-    });
+-
+-    return provider;
+-  }, [pageId, ydoc, data?.token]);
+-
+   const remoteProvider = useMemo(() => {
+     const provider = new HocuspocusProvider({
+       name: documentName,
+@@ -109,11 +97,9 @@ export default function PageEditor({
+ 
+     return () => {
+       setRemoteSynced(false);
+-      setLocalSynced(false);
+       remoteProvider.destroy();
+-      localProvider.destroy();
+     };
+-  }, [remoteProvider, localProvider]);
++  }, [remoteProvider]);
+ 
+   const extensions = [
+     ...mainExtensions,
+@@ -191,9 +177,8 @@ export default function PageEditor({
+     }
+   }, [yjsConnectionStatus]);
+ 
+-  const isSynced = isLocalSynced && isRemoteSynced;
+-
+-  return isSynced ? (
++  // Both windows use the local collaboration service backed by PostgreSQL.
++  return isRemoteSynced ? (
+     <div>
+       <div ref={menuContainerRef}>
+         <EditorContent editor={editor} />
 diff --git a/apps/client/src/features/page-history/components/history-view.tsx b/apps/client/src/features/page-history/components/history-view.tsx
 index 1069342..a83946c 100644
 --- a/apps/client/src/features/page-history/components/history-view.tsx
@@ -100,9 +162,20 @@ index b0c555c..8fd28e1 100644
  }
  
 diff --git a/apps/server/src/collaboration/collaboration.gateway.ts b/apps/server/src/collaboration/collaboration.gateway.ts
-index 71b7245..f1df416 100644
+index 71b7245..cf15e97 100644
 --- a/apps/server/src/collaboration/collaboration.gateway.ts
 +++ b/apps/server/src/collaboration/collaboration.gateway.ts
+@@ -25,8 +25,8 @@ export class CollaborationGateway {
+     this.redisConfig = parseRedisUrl(this.environmentService.getRedisUrl());
+ 
+     this.hocuspocus = HocuspocusServer.configure({
+-      debounce: 10000,
+-      maxDebounce: 20000,
++      debounce: 500,
++      maxDebounce: 2000,
+       unloadImmediately: false,
+       extensions: [
+         this.authenticationExtension,
 @@ -38,6 +38,7 @@ export class CollaborationGateway {
                  host: this.redisConfig.host,
                  port: this.redisConfig.port,
