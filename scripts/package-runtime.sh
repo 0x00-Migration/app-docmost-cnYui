@@ -40,7 +40,9 @@ CI=true pnpm install --prod --frozen-lockfile --ignore-scripts
 mkdir -p apps/server/node_modules
 if test -L apps/server/node_modules/bcrypt; then unlink apps/server/node_modules/bcrypt; fi
 cp -a "$stage/tools/node_modules/bcryptjs" apps/server/node_modules/bcrypt
-cp "$(command -v node)" "$stage/docmost/bin/node"
+node_bin=$(realpath "$(command -v node)")
+cp "$node_bin" "$stage/docmost/bin/node"
+cp "$(dirname "$(dirname "$node_bin")")/LICENSE" "$stage/docmost/NODE-LICENSE"
 cp "$project/scripts/upstream-listen.cjs" "$stage/docmost/"
 cd "$project"
 mkdir -p runtime

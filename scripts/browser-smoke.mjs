@@ -74,10 +74,16 @@ try {
   const file = document.data ?? document;
   await editorAction(a, "append", {type:"image", attrs:{src:"/files/"+file.id+"/"+file.fileName, attachmentId:file.id, title:file.fileName}});
   await until(() => b.locator('.tiptap img').evaluateAll(images => images.some(img => img.complete && img.naturalWidth > 0)), "Uploaded image and table render in the second editor");
-  await post("pages/move", {pageId:sibling.id, parentPageId:page.id, position:"a00002"});
+  const tree = a.getByRole("tree");
+  const agenda = tree.getByText("Agenda", {exact:true});
+  const minutes = tree.getByText("Minutes", {exact:true});
+  const movedResponse = a.waitForResponse(r => new URL(r.url()).pathname === "/api/pages/move");
+  const row = minutes.locator('xpath=ancestor::*[@role="treeitem"][1]');
+  await agenda.dragTo(row, {targetPosition:{x:45, y:2}});
+  assert((await movedResponse).ok(), "Move request from the tree succeeded");
   const moved = await post("pages/info", {pageId:sibling.id});
-  assert.equal(moved.parentPageId,page.id);
-  console.log("Moved Agenda under Minutes and read back its position");
+  assert(moved.position < page.position && !moved.parentPageId, "Dragged Agenda before Minutes");
+  console.log("Dragged Agenda above Minutes and verified the saved order");
   await until(async () => JSON.stringify(await post("search",{query:"pomegranate",spaceId:space.id})).includes(page.id), "Search finds a word present only in the body");
   await pause(61000);
   await editorAction(a, "append", " archived revision");
@@ -90,8 +96,8 @@ try {
   await a.locator('button:has(svg.tabler-icon-dots)').last().click();
   await a.getByText("Page history", {exact:true}).last().click();
   await a.locator('[role=dialog] nav button').first().click();
-  a.once('dialog', dialog => dialog.accept());
   await a.getByRole('button',{name:"Restore this version", exact:true}).click();
+  await a.getByRole("button",{name:"Confirm restore",exact:true}).click();
   await until(async () => !(await b.locator(bodySelector).filter({hasText:"MARK_TO_REMOVE"}).count()) && await b.locator(bodySelector).filter({hasText:"pomegranate"}).count(), "Restored the old revision in both windows");
 } catch (e) {
   console.error("Last page:", new URL(a.url()).pathname, (await a.locator("body").innerText({timeout:2000}).catch(()=>"")).slice(0,230));

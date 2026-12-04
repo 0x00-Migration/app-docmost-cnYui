@@ -1,12 +1,13 @@
 diff --git a/apps/client/src/features/page-history/components/history-view.tsx b/apps/client/src/features/page-history/components/history-view.tsx
-index 1069342..b4a6f78 100644
+index 1069342..a83946c 100644
 --- a/apps/client/src/features/page-history/components/history-view.tsx
 +++ b/apps/client/src/features/page-history/components/history-view.tsx
-@@ -2,6 +2,11 @@ import { usePageHistoryQuery } from "@/features/page-history/queries/page-histor
+@@ -2,6 +2,12 @@ import { usePageHistoryQuery } from "@/features/page-history/queries/page-histor
  import { HistoryEditor } from "@/features/page-history/components/history-editor";
  import { useTranslation } from "react-i18next";
  
-+import { Button } from "@mantine/core";
++import { useState } from "react";
++import { Button, Group } from "@mantine/core";
 +import { useAtomValue, useSetAtom } from "jotai";
 +import { pageEditorAtom, titleEditorAtom } from "@/features/editor/atoms/editor-atoms";
 +import { historyAtoms } from "@/features/page-history/atoms/history-atoms";
@@ -14,10 +15,11 @@ index 1069342..b4a6f78 100644
  interface HistoryProps {
    historyId: string;
  }
-@@ -10,6 +15,10 @@ function HistoryView({ historyId }: HistoryProps) {
+@@ -10,6 +16,11 @@ function HistoryView({ historyId }: HistoryProps) {
    const { t } = useTranslation();
    const { data, isLoading, isError } = usePageHistoryQuery(historyId);
  
++  const [confirmation, setConfirmation] = useState<string | null>(null);
 +  const editor = useAtomValue(pageEditorAtom);
 +  const title = useAtomValue(titleEditorAtom);
 +  const setOpen = useSetAtom(historyAtoms);
@@ -25,13 +27,16 @@ index 1069342..b4a6f78 100644
    if (isLoading) {
      return <></>;
    }
-@@ -21,6 +30,19 @@ function HistoryView({ historyId }: HistoryProps) {
+@@ -21,6 +32,23 @@ function HistoryView({ historyId }: HistoryProps) {
    return (
      data && (
        <div>
 +        {editor?.isEditable && data.content && (
-+          <Button onClick={() => {
-+            if (!window.confirm(t("Restore this version?"))) return;
++          confirmation !== historyId
++          ? <Button onClick={() => setConfirmation(historyId)}>{t("Restore this version")}</Button>
++          : <Group>
++            <Button variant="default" onClick={() => setConfirmation(null)}>{t("Cancel")}</Button>
++            <Button onClick={() => {
 +            editor.commands.setContent(data.content, true);
 +            if (title?.isEditable) {
 +              title.commands.setContent({ type: "doc", content: [{
@@ -40,7 +45,8 @@ index 1069342..b4a6f78 100644
 +              }] }, true);
 +            }
 +            setOpen(false);
-+          }}>{t("Restore this version")}</Button>
++            }}>{t("Confirm restore")}</Button>
++          </Group>
 +        )}
          <HistoryEditor content={data.content} title={data.title} />
        </div>
