@@ -32,6 +32,13 @@ app="$stage/docmost/app"
 mkdir -p "$app"/{apps/client,apps/server,packages/editor-ext} "$stage/docmost/bin"
 cp -a apps/server/{dist,package.json} "$app/apps/server/"
 cp -a apps/client/dist "$app/apps/client/"
+# Dopame resolves ES module imports against packaged web assets. Nest still
+# renders the entry document so its per-install configuration is available.
+mkdir -p "$project/public"
+for asset in apps/client/dist/*; do
+  case "${asset##*/}" in index.html|index-template.html) continue ;; esac
+  cp -a "$asset" "$project/public/"
+done
 cp -a packages/editor-ext/{dist,package.json} "$app/packages/editor-ext/"
 cp -a package.json pnpm-lock.yaml pnpm-workspace.yaml patches .npmrc LICENSE "$app/"
 cd "$app"
