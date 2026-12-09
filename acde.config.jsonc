@@ -18,6 +18,222 @@
       "runtime"
     ]
   },
-  "requests": [],
-  "capabilities": {}
+  "requests": [
+    "open-path"
+  ],
+  "capabilities": {
+    "open": [
+      "docmost"
+    ]
+  },
+  "actions": [
+    {
+      "name": "list_spaces",
+      "description": "List all spaces in the current Docmost workspace with their id, name, and slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "spaces": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnly": true
+      },
+      "longRunning": true
+    },
+    {
+      "name": "create_space",
+      "description": "Create a new space in the Docmost workspace.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Display name of the space, e.g. Notebook"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Optional URL slug for the space"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "longRunning": true
+    },
+    {
+      "name": "create_page",
+      "description": "Create a new page inside a Docmost space, open it in the active window, and optionally insert initial body content into the collaborative editor.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Page title"
+          },
+          "spaceId": {
+            "type": "string",
+            "description": "Target space ID (optional if spaceName is given or a default space exists)"
+          },
+          "spaceName": {
+            "type": "string",
+            "description": "Target space name or slug when spaceId is not specified"
+          },
+          "content": {
+            "type": "string",
+            "description": "Optional text to insert into the page body via the collaborative editor"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slugId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "spaceId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "contentInserted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "longRunning": true
+    },
+    {
+      "name": "search_pages",
+      "description": "Search full-text page content across the Docmost workspace or within a specific space.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search keywords"
+          },
+          "spaceId": {
+            "type": "string",
+            "description": "Optional space ID to restrict search"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnly": true
+      },
+      "longRunning": true
+    },
+    {
+      "name": "get_page_history",
+      "description": "List saved revision history entries for a Docmost page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "description": "Page ID; if omitted, uses the currently open page"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "readOnly": true
+      },
+      "longRunning": true
+    },
+    {
+      "name": "export_page_markdown",
+      "description": "Export the currently open Docmost page as Markdown text along with word count and heading outline.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "wordCount": {
+            "type": "number"
+          }
+        }
+      },
+      "annotations": {
+        "readOnly": true
+      },
+      "longRunning": true
+    }
+  ]
 }

@@ -35,7 +35,25 @@ Bun 启动器从 `backend.files` 解包校验过的离线运行时，启动 Node
 
 ## 新功能与总管
 
-上游这一版提供历史预览。迁移增加了页面内的历史恢复按钮，通过当前可编辑文档的协作事务恢复正文，并同步恢复标题。点击后需确认。启动页向辅助技术报告状态，编辑器保留上游的交互和可访问性语义。未声明独立的总管 action。
+### 新增功能（4 项）
+
+1. **页面内历史版本一键恢复**：上游这一版只提供历史预览；迁移增加了页面内的 **Restore this version** 按钮（带二次确认 **Confirm restore**），通过当前可编辑文档的协作事务同步恢复正文与标题，另一窗口即时同步。
+2. **原生多窗口打开当前页面**：进入工作区后，右下角 Dopame 工具栏提供 **新窗口打开** 按钮（调用 `acde:open` 携带 `open-path` 请求），可一键在第二个 Dopame 原生窗口打开当前页面进行双窗实时协作对照。
+3. **当前页面一键导出 Markdown**：在任意文档页点击右下角工具栏 **导出 Markdown**，自动将当前页面的标题、各级标题、段落、列表、代码块、图片和表格转换为标准 Markdown 并下载 `.md` 文件。
+4. **文档字数统计与目录大纲浮层**：在文档页点击右下角 **大纲与统计**，实时展示当前页面字数、预计阅读时长、表格与图片数量，并列出 H1–H4 目录大纲，点击即可平滑滚动定位到对应章节。
+
+### 总管可操作与声明的 Actions
+
+启动页使用 `role="status"` 向辅助技术报告进度，编辑器、工具栏与弹窗均保留无障碍名称和角色，便于总管直接按语义操作页面。同时在 `acde.config.jsonc` 声明了 6 个供总管直接调用的 `actions`（并在启动页即刻注册处理函数、冷启动自动排队等待后端就绪并上报进度）：
+
+- `list_spaces`（只读）：列出当前工作区的所有空间（`id`、`name`、`slug`）。
+- `create_space`：新建空间（`name`、可选 `slug`）。
+- `create_page`：在指定空间新建页面、跳转打开，并可通过协作编辑器直接写入初始正文（`title`、可选 `spaceId`/`spaceName`/`content`）。
+- `search_pages`（只读）：按正文关键词全文搜索页面（`query`、可选 `spaceId`）。
+- `get_page_history`（只读）：查询当前或指定页面的历史快照列表（可选 `pageId`）。
+- `export_page_markdown`（只读）：提取当前打开页面的 Markdown 正文与字数统计。
+
+验证方式：在已登录工作区的会话中运行 `acdev action docmost list_spaces`、`acdev action docmost create_page '{"title":"Action Demo","content":"hello"}'`、`acdev action docmost search_pages '{"query":"hello"}'`、`acdev action docmost export_page_markdown`。
 
 ## 已知范围与开发工具
 
